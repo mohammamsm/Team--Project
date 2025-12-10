@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAI Campus Green Future</title>
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --neon-green: #39ff14;
+            --neon-cyan: #00ffff;
+            --dark-bg: #0a0e14;
+            /* Slightly darker for more contrast */
+            --glass-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        /* MODERN ANIMATED BACKGROUND & NOISE TEXTURE */
+        body {
+            background-color: var(--dark-bg);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            cursor: none;
+        }
+
+        body::before {
+            /* Noise Texture */
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23f)"/></svg>');
+            opacity: 0.025;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* CUSTOM CURSOR STYLES */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan);
+            transition: transform 0.1s ease-out, border-color 0.3s;
+        }
+
+        .cursor-interact {
+            transform: translate(-50%, -50%) scale(1.5);
+            border-color: var(--neon-green);
+        }
+
+        /* MODERN NAVIGATION STYLES */
+        nav {
+            background: transparent;
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            border-bottom: 1px solid transparent;
+        }
+
+        nav.scrolled {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-link {
+            position: relative;
+            z-index: 10;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.4s ease;
+            display: block;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+        }
+
+        .nav-text {
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover .nav-text,
+        .nav-link.active .nav-text {
+            transform: translateY(-1px);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        /* HERO & PARTICLE CONTAINER */
+        #hero {
+            position: relative;
+            overflow: hidden;
+            height: 100vh;
+            background: transparent;
+        }
+
+        #particle-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* GENERAL COMPONENT STYLES */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px rgba(0, 255, 255, 0.1);
+            border-color: var(--neon-cyan);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 8px var(--neon-green), 0 0 16px rgba(57, 255, 20, 0.3);
+        }
+
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 15px var(--neon-green), 0 0 30px rgba(57, 255, 20, 0.3);
+        }
+
+        .tilt-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .tilt-card:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(5deg) scale(1.03);
+        }
+
+        /* BENTO GRID STYLES */
+        .bento-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        /* ENHANCED TEAM HOVER */
+        .team-card-info {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: translateY(20px);
+        }
+
+        .group:hover .team-card-info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .group:hover .team-image {
+            filter: blur(4px) brightness(0.5);
+            transform: scale(1.1);
+        }
+
+        /* TIMELINE ICONS */
+        .timeline-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-point:hover .timeline-icon {
+            transform: translate(-50%, -50%) scale(1.2);
+            filter: drop-shadow(0 0 5px var(--neon-cyan));
+        }
+
+        /* PROGRAM SECTION STYLES */
+        .program-image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+
+        .program-image {
+            transition: transform 0.5s ease, filter 0.5s ease;
+        }
+
+        .program-image-container:hover .program-image {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        .program-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(10, 14, 20, 0.9), transparent);
+            padding: 2rem;
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+        }
+
+        .program-image-container:hover .program-overlay {
+            transform: translateY(0);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--glass-bg), rgba(57, 255, 20, 0.05));
+            border-left: 3px solid var(--neon-green);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <a href="#"
+                    class="text-2xl font-bold neon-text tracking-wider transition-transform duration-300 hover:scale-105">GAI
+                    CAMPUS</a>
+                <div class="hidden md:block">
+                    <ul id="nav-links"
+                        class="relative flex items-baseline bg-black bg-opacity-20 p-2 rounded-full border border-white border-opacity-10">
+                        <div id="nav-indicator"
+                            class="absolute top-0 left-0 h-full bg-gradient-to-r from-neon-green to-neon-cyan rounded-full shadow-[0_0_15px_var(--neon-green)] transition-all duration-500 ease-in-out">
+                        </div>
+                        <li><a href="#" class="nav-link px-5 py-2 rounded-full text-sm font-medium active"><span
+                                    class="nav-text">Home</span></a></li>
+                        <li><a href="#about" class="nav-link px-5 py-2 rounded-full text-sm font-medium"><span
+                                    class="nav-text">About</span></a></li>
+                        <li><a href="#program" class="nav-link px-5 py-2 rounded-full text-sm font-medium"><span
+                                    class="nav-text">Our Program</span></a></li>
+                        <li><a href="#team" class="nav-link px-5 py-2 rounded-full text-sm font-medium"><span
+                                    class="nav-text">Team</span></a></li>
+                        <li><a href="#initiatives" class="nav-link px-5 py-2 rounded-full text-sm font-medium"><span
+                                    class="nav-text">Initiatives</span></a></li>
+                        <li><a href="#events" class="nav-link px-5 py-2 rounded-full text-sm font-medium"><span
+                                    class="nav-text">Events</span></a></li>
+                        <li><a href="#tips" class="nav-link px-5 py-2 rounded-full text-sm font-medium"><span
+                                    class="nav-text">Green Tips</span></a></li>
+                        <li><a href="#contact" class="nav-link px-5 py-2 rounded-full text-sm font-medium"><span
+                                    class="nav-text">Contact</span></a></li>
+                    </ul>
+                </div>
+                <div class="md:hidden"><button
+                        class="nav-link inline-flex items-center justify-center p-3 rounded-full text-gray-400 hover:text-white"><i
+                            data-feather="menu"></i></button></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Particle Background -->
+    <section id="hero" class="relative flex items-center justify-center">
+        <div id="particle-container"></div>
+        <div class="text-center px-4 z-10" data-aos="fade-up">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 neon-text">
+                <span class="inline-block">GREEN</span> <span class="inline-block">CAMPUS,</span> <span
+                    class="inline-block">CLEAN</span> <span class="inline-block">FUTURE</span> <span
+                    class="inline-block text-4xl">🌍</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">Transforming education spaces into sustainable
+                ecosystems with cutting-edge green technology.</p>
+            <div class="flex justify-center space-x-4">
+                <a href="#about"
+                    class="btn-glow px-8 py-3 rounded-full bg-transparent border border-neon-green text-neon-green font-medium">Explore</a>
+                <a href="#contact"
+                    class="btn-glow px-8 py-3 rounded-full bg-neon-green bg-opacity-20 border border-neon-green text-white font-medium">Join
+                    Us</a>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-0 right-0 flex justify-center">
+            <a href="#about" class="animate-bounce"><i data-feather="chevron-down"
+                    class="text-neon-cyan w-10 h-10"></i></a>
+        </div>
+    </section>
+
+    <!-- About Section (BENTO GRID) -->
+    <section id="about" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="bento-grid md:grid-cols-3">
+            <!-- Main Mission Card -->
+            <div class="glass-card p-8 md:col-span-3 text-center" data-aos="fade-down">
+                <h2 class="text-4xl font-bold mb-4 neon-text flex items-center justify-center gap-x-4">
+                    <i data-feather="feather" class="w-8 h-8 text-neon-green"></i>
+                    OUR MISSION
+                </h2>
+                <div class="w-24 h-1 bg-neon-green mx-auto mb-6"></div>
+                <p class="text-xl max-w-3xl mx-auto">Creating the world's first carbon-neutral university campus by 2030
+                    through innovative sustainability initiatives.</p>
+            </div>
+            <!-- Vision, Strategy, Achievements -->
+            <div class="glass-card p-8 text-center" data-aos="fade-up">
+                <div
+                    class="w-20 h-20 bg-neon-green bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-feather="target" class="text-neon-green w-10 h-10"></i></div>
+                <h3 class="text-2xl font-bold mb-4">Vision</h3>
+                <p>A global benchmark for sustainable education harmonizing technology with nature.</p>
+            </div>
+            <div class="glass-card p-8 text-center" data-aos="fade-up" data-aos-delay="100">
+                <div
+                    class="w-20 h-20 bg-neon-cyan bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-feather="compass" class="text-neon-cyan w-10 h-10"></i></div>
+                <h3 class="text-2xl font-bold mb-4">Strategy</h3>
+                <p>Implementing 12 key sustainability pillars across energy, waste, water, and education.</p>
+            </div>
+            <div class="glass-card p-8 text-center" data-aos="fade-up" data-aos-delay="200">
+                <div
+                    class="w-20 h-20 bg-neon-green bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-feather="award" class="text-neon-green w-10 h-10"></i></div>
+                <h3 class="text-2xl font-bold mb-4">Achievements</h3>
+                <p>Reduced campus carbon footprint by 42% since 2018 through our green program.</p>
+            </div>
+        </div>
+        <!-- Timeline with Icons -->
+        <div class="mt-20">
+            <h3 class="text-3xl font-bold text-center mb-12 neon-text flex items-center justify-center gap-x-3"><i
+                    data-feather="git-commit"></i>OUR JOURNEY</h3>
+            <div class="relative">
+                <div
+                    class="border-l-2 border-neon-cyan border-opacity-50 absolute h-full left-1/2 transform -translate-x-1/2">
+                </div>
+                <div class="mb-8 flex justify-between items-center w-full">
+                    <div class="glass-card p-6 w-5/12" data-aos="fade-right">
+                        <h4 class="text-xl font-bold text-neon-green mb-2">2018</h4>
+                        <p>Launched first solar panel installation</p>
+                    </div>
+                    <div class="w-2/12 flex justify-center">
+                        <div class="w-8 h-8 bg-neon-cyan rounded-full relative timeline-point"><i data-feather="sun"
+                                class="timeline-icon w-5 h-5 text-dark-bg"></i></div>
+                    </div>
+                    <div class="w-5/12"></div>
+                </div>
+                <div class="mb-8 flex justify-between items-center w-full">
+                    <div class="w-5/12"></div>
+                    <div class="w-2/12 flex justify-center">
+                        <div class="w-8 h-8 bg-neon-cyan rounded-full relative timeline-point"><i data-feather="repeat"
+                                class="timeline-icon w-5 h-5 text-dark-bg"></i></div>
+                    </div>
+                    <div class="glass-card p-6 w-5/12" data-aos="fade-left">
+                        <h4 class="text-xl font-bold text-neon-green mb-2">2020</h4>
+                        <p>Implemented zero-waste policy</p>
+                    </div>
+                </div>
+                <div class="mb-8 flex justify-between items-center w-full">
+                    <div class="glass-card p-6 w-5/12" data-aos="fade-right">
+                        <h4 class="text-xl font-bold text-neon-green mb-2">2022</h4>
+                        <p>Opened vertical gardens & green roofs</p>
+                    </div>
+                    <div class="w-2/12 flex justify-center">
+                        <div class="w-8 h-8 bg-neon-cyan rounded-full relative timeline-point"><i data-feather="layers"
+                                class="timeline-icon w-5 h-5 text-dark-bg"></i></div>
+                    </div>
+                    <div class="w-5/12"></div>
+                </div>
+                <div class="flex justify-between items-center w-full">
+                    <div class="w-5/12"></div>
+                    <div class="w-2/12 flex justify-center">
+                        <div class="w-8 h-8 bg-neon-cyan rounded-full relative timeline-point"><i
+                                data-feather="thermometer" class="timeline-icon w-5 h-5 text-dark-bg"></i></div>
+                    </div>
+                    <div class="glass-card p-6 w-5/12" data-aos="fade-left">
+                        <h4 class="text-xl font-bold text-neon-green mb-2">2025</h4>
+                        <p>Projected geothermal system completion</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW: Our Program Section -->
+    <section id="program" class="py-20 bg-black bg-opacity-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 neon-text flex items-center justify-center gap-x-3">
+                    <svg class="w-10 h-10 text-neon-green" viewBox="0 0 24 24" fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M12 21V11M12 11C12 8.23858 9.76142 6 7 6C4.23858 6 2 8.23858 2 11M12 11C12 8.23858 14.2386 6 17 6C19.7614 6 22 8.23858 22 11M17 3L15 5M7 3L9 5"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    OUR PROGRAM
+                </h2>
+                <div class="w-24 h-1 bg-neon-green mx-auto mb-6"></div>
+                <p class="text-xl max-w-3xl mx-auto">Cultivating tomorrow's green leaders through hands-on environmental
+                    stewardship</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Left: Image Section -->
+                <div class="program-image-container glass-card overflow-hidden" data-aos="fade-right">
+                    <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&h=600&fit=crop"
+                        alt="Students planting trees" class="program-image w-full h-full object-cover">
+                    <div class="program-overlay">
+                        <h3 class="text-2xl font-bold mb-2 text-neon-green">Campus Reforestation Initiative</h3>
+                        <p class="text-sm">Join us every Saturday for community tree planting sessions</p>
+                    </div>
+                </div>
+
+                <!-- Right: Program Details -->
+                <div class="space-y-6" data-aos="fade-left">
+                    <div class="glass-card p-8">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center">
+                            <i data-feather="book-open" class="w-6 h-6 mr-3 text-neon-cyan"></i>
+                            The Green Campus Leadership Program
+                        </h3>
+                        <p class="text-lg mb-6 leading-relaxed">
+                            Our flagship program transforms students into environmental champions through comprehensive
+                            sustainability education, practical experience, and community engagement. We believe that
+                            every student has the potential to create positive environmental change.
+                        </p>
+
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <i data-feather="check-circle" class="w-5 h-5 text-neon-green mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-bold text-neon-green">Monthly Tree Planting Drives</h4>
+                                    <p class="text-sm">Plant 100+ native trees each month with expert guidance from our
+                                        horticulture team</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3">
+                                <i data-feather="check-circle" class="w-5 h-5 text-neon-green mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-bold text-neon-green">Sustainability Certification</h4>
+                                    <p class="text-sm">Earn recognized credentials in environmental management and green
+                                        technologies</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3">
+                                <i data-feather="check-circle" class="w-5 h-5 text-neon-green mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-bold text-neon-green">Research Opportunities</h4>
+                                    <p class="text-sm">Participate in cutting-edge sustainability research projects with
+                                        faculty mentors</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3">
+                                <i data-feather="check-circle" class="w-5 h-5 text-neon-green mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-bold text-neon-green">Community Outreach</h4>
+                                    <p class="text-sm">Lead environmental education workshops in local schools and
+                                        communities</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Program Statistics -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="stat-card glass-card p-6 text-center" data-aos="zoom-in">
+                            <div class="text-3xl font-bold text-neon-green mb-2">
+                                <span class="counter" data-target="5000">0</span>+
+                            </div>
+                            <p class="text-sm">Trees Planted This Year</p>
+                        </div>
+                        <div class="stat-card glass-card p-6 text-center" data-aos="zoom-in" data-aos-delay="100">
+                            <div class="text-3xl font-bold text-neon-cyan mb-2">
+                                <span class="counter" data-target="850">0</span>+
+                            </div>
+                            <p class="text-sm">Student Volunteers</p>
+                        </div>
+                        <div class="stat-card glass-card p-6 text-center" data-aos="zoom-in" data-aos-delay="200">
+                            <div class="text-3xl font-bold text-neon-green mb-2">
+                                <span class="counter" data-target="25">0</span>
+                            </div>
+                            <p class="text-sm">Partner Organizations</p>
+                        </div>
+                        <div class="stat-card glass-card p-6 text-center" data-aos="zoom-in" data-aos-delay="300">
+                            <div class="text-3xl font-bold text-neon-cyan mb-2">
+                                <span class="counter" data-target="15">0</span>
+                            </div>
+                            <p class="text-sm">Annual Events</p>
+                        </div>
+                    </div>
+
+                    <!-- CTA Button -->
+                    <div class="flex space-x-4 pt-4">
+                        <a href="#contact"
+                            class="btn-glow px-8 py-3 rounded-full bg-neon-green bg-opacity-20 border border-neon-green text-white font-medium flex items-center">
+                            Join the Program
+                            <i data-feather="arrow-right" class="ml-2 w-5 h-5"></i>
+                        </a>
+                        <a href="#"
+                            class="btn-glow px-8 py-3 rounded-full bg-transparent border border-neon-cyan text-neon-cyan font-medium flex items-center">
+                            Learn More
+                            <i data-feather="info" class="ml-2 w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Program Phases -->
+            <div class="mt-20">
+                <h3 class="text-3xl font-bold text-center mb-12 neon-text">Program Journey</h3>
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="glass-card p-6 text-center" data-aos="fade-up">
+                        <div
+                            class="w-16 h-16 bg-neon-green bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl font-bold text-neon-green">1</span>
+                        </div>
+                        <h4 class="font-bold mb-2">Orientation</h4>
+                        <p class="text-sm">Introduction to sustainability principles and campus initiatives</p>
+                    </div>
+                    <div class="glass-card p-6 text-center" data-aos="fade-up" data-aos-delay="100">
+                        <div
+                            class="w-16 h-16 bg-neon-cyan bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl font-bold text-neon-cyan">2</span>
+                        </div>
+                        <h4 class="font-bold mb-2">Training</h4>
+                        <p class="text-sm">Hands-on workshops on tree planting, composting, and recycling</p>
+                    </div>
+                    <div class="glass-card p-6 text-center" data-aos="fade-up" data-aos-delay="200">
+                        <div
+                            class="w-16 h-16 bg-neon-green bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl font-bold text-neon-green">3</span>
+                        </div>
+                        <h4 class="font-bold mb-2">Implementation</h4>
+                        <p class="text-sm">Lead your own sustainability project on campus</p>
+                    </div>
+                    <div class="glass-card p-6 text-center" data-aos="fade-up" data-aos-delay="300">
+                        <div
+                            class="w-16 h-16 bg-neon-cyan bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl font-bold text-neon-cyan">4</span>
+                        </div>
+                        <h4 class="font-bold mb-2">Leadership</h4>
+                        <p class="text-sm">Mentor new members and expand the program's impact</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Initiatives Section -->
+    <section id="initiatives" class="py-20 bg-black bg-opacity-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 neon-text">OUR INITIATIVES</h2>
+                <div class="w-24 h-1 bg-neon-green mx-auto mb-6"></div>
+                <p class="text-xl max-w-3xl mx-auto">Innovative programs driving our sustainability transformation</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="glass-card p-6 text-center tilt-card" data-aos="zoom-in">
+                    <div
+                        class="w-24 h-24 bg-neon-green bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i data-feather="sun" class="text-neon-green w-12 h-12"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Solar Power</h3>
+                    <p class="text-sm">5MW solar farm provides 65% of campus electricity needs</p>
+                    <div class="mt-4 text-neon-cyan"><span class="counter" data-target="65">0</span>%</div>
+                </div>
+                <div class="glass-card p-6 text-center tilt-card" data-aos="zoom-in" data-aos-delay="100">
+                    <div
+                        class="w-24 h-24 bg-neon-cyan bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i data-feather="repeat" class="text-neon-cyan w-12 h-12"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Recycling</h3>
+                    <p class="text-sm">Advanced sorting system achieves 95% waste diversion</p>
+                    <div class="mt-4 text-neon-green"><span class="counter" data-target="95">0</span>%</div>
+                </div>
+                <div class="glass-card p-6 text-center tilt-card group" data-aos="zoom-in" data-aos-delay="200">
+                    <div
+                        class="w-24 h-24 bg-neon-green bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6 relative overflow-hidden group">
+                        <svg class="relative z-10 w-12 h-12 text-neon-green transition-all duration-300 group-hover:scale-110 group-hover:text-white"
+                            viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M12 21V11M12 11C12 8.23858 9.76142 6 7 6C4.23858 6 2 8.23858 2 11M12 11C12 8.23858 14.2386 6 17 6C19.7614 6 22 8.23858 22 11M17 3L15 5M7 3L9 5"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <h3
+                        class="text-xl font-bold mb-3 transform group-hover:translate-y-1 transition-transform duration-300">
+                        Tree Plantation</h3>
+                    <p class="text-sm transform group-hover:translate-y-1 transition-transform duration-300">200 native
+                        trees planted across campus last year</p>
+                    <div class="mt-4 text-neon-cyan"><span class="counter" data-target="200">0</span>+</div>
+                </div>
+                <div class="glass-card p-6 text-center tilt-card" data-aos="zoom-in" data-aos-delay="300">
+                    <div
+                        class="w-24 h-24 bg-neon-cyan bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i data-feather="droplet" class="text-neon-cyan w-12 h-12"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Water Conservation</h3>
+                    <p class="text-sm">Smart irrigation reduces water usage by 40%</p>
+                    <div class="mt-4 text-neon-green"><span class="counter" data-target="40">0</span>%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section (ENHANCED HOVER) -->
+    <section id="team" class="py-20 bg-black bg-opacity-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 neon-text flex items-center justify-center gap-x-3"><i
+                        data-feather="users"></i>CST TEAM MEMBER</h2>
+                <div class="w-24 h-1 bg-neon-green mx-auto mb-6"></div>
+                <p class="text-xl max-w-3xl mx-auto">The passionate minds driving our green revolution</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+                <!-- Team Member Card Example -->
+                <div class="relative group" data-aos="fade-up">
+                    <div
+                        class="w-full aspect-square rounded-full overflow-hidden border-2 border-neon-green transition-all duration-500 group-hover:border-neon-cyan">
+                        <a href="/my business project - Copy/">
+                            <img src="/image/Gemini_Generated_Image_a8l3zra8l3zra8l3.jpg" alt="Team Member"
+                                class="team-image w-full h-full object-cover transition-all duration-500">
+
+                        </a>
+                    </div>
+
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent flex flex-col items-center justify-end p-4 text-center opacity-0 team-card-info">
+                        <h3 class="text-xl font-bold mb-1 text-neon-green">MD SHANTO MRIDHA </h3>
+                        <p class="text-neon-cyan text-sm mb-3">Front and Designer</p>
+                        <div class="flex space-x-3"><a href="#" class="hover:text-white"><i
+                                    data-feather="linkedin"></i></a><a href="#" class="hover:text-white"><i
+                                    data-feather="twitter"></i></a></div>
+                    </div>
+                </div>
+                <!-- ... Repeat for other 4 team members with different images -->
+                <div class="relative group" data-aos="fade-up" data-aos-delay="100">
+                    <div
+                        class="w-full aspect-square rounded-full overflow-hidden border-2 border-neon-cyan transition-all duration-500 group-hover:border-neon-green">
+                        <img src="/image/image 2.jpg" alt="Team Member"
+                            class="team-image w-full h-full object-cover transition-all duration-500"></div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent flex flex-col items-center justify-end p-4 text-center opacity-0 team-card-info">
+                        <h3 class="text-xl font-bold mb-1 text-neon-cyan">ABDULLAH ABU SAYED KHAN</h3>
+                        <p class="text-neon-green text-sm mb-3">Energy Manager</p>
+                        <div class="flex space-x-3"><a href="#" class="hover:text-white"><i
+                                    data-feather="linkedin"></i></a></div>
+                    </div>
+                </div>
+                <div class="relative group" data-aos="fade-up" data-aos-delay="200">
+                    <div
+                        class="w-full aspect-square rounded-full overflow-hidden border-2 border-neon-green transition-all duration-500 group-hover:border-neon-cyan">
+                        <img src="/image/Screenshot 2025-12-05 200650.png"
+                            alt="Team Member" class="team-image w-full h-full object-cover transition-all duration-500">
+                    </div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent flex flex-col items-center justify-end p-4 text-center opacity-0 team-card-info">
+                        <h3 class="text-xl font-bold mb-1 text-neon-green">SHEIKH RIYAD</h3>
+                        <p class="text-neon-cyan text-sm mb-3">Waste Reduction</p>
+                        <div class="flex space-x-3"><a href="#" class="hover:text-white"><i
+                                    data-feather="linkedin"></i></a><a href="#" class="hover:text-white"><i
+                                    data-feather="twitter"></i></a></div>
+                    </div>
+                </div>
+                <div class="relative group" data-aos="fade-up" data-aos-delay="300">
+                    <div
+                        class="w-full aspect-square rounded-full overflow-hidden border-2 border-neon-cyan transition-all duration-500 group-hover:border-neon-green">
+                        <img src="/image/image.jpg" alt="Team Member"
+                            class="team-image w-full h-full object-cover transition-all duration-500"></div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent flex flex-col items-center justify-end p-4 text-center opacity-0 team-card-info">
+                        <h3 class="text-xl font-bold mb-1 text-neon-cyan">MD RABBI HOSSAIN</h3>
+                        <p class="text-neon-green text-sm mb-3">Green Spaces Architect</p>
+                        <div class="flex space-x-3"><a href="#" class="hover:text-white"><i
+                                    data-feather="linkedin"></i></a></div>
+                    </div>
+                </div>
+                <div class="relative group" data-aos="fade-up" data-aos-delay="400">
+                    <div
+                        class="w-full aspect-square rounded-full overflow-hidden border-2 border-neon-green transition-all duration-500 group-hover:border-neon-cyan">
+                        <img src="/image/image5.jpg" alt="Team Member"
+                            class="team-image w-full h-full object-cover transition-all duration-500"></div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent flex flex-col items-center justify-end p-4 text-center opacity-0 team-card-info">
+                        <h3 class="text-xl font-bold mb-1 text-neon-green">FAIZUL ISLAM TAUHID</h3>
+                        <p class="text-neon-cyan text-sm mb-3">Education Coordinator</p>
+                        <div class="flex space-x-3"><a href="#" class="hover:text-white"><i
+                                    data-feather="linkedin"></i></a><a href="#" class="hover:text-white"><i
+                                    data-feather="twitter"></i></a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events Section -->
+    <section id="events" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20">
+                <h2 class="text-5xl font-bold mb-6 section-header neon-text">UPCOMING EVENTS</h2>
+                <div class="w-32 h-1 bg-[var(--primary-green)] mx-auto mb-8"></div>
+                <p class="text-2xl max-w-4xl mx-auto">Join our community in making a difference</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-12">
+                <div class="glass-card overflow-hidden tilt-card" data-aos="fade-up">
+                    <div class="h-56 bg-[var(--eco-gradient)] flex items-center justify-center relative">
+                        <i data-feather="calendar" class="w-20 h-20 text-white relative z-10"></i>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                    </div>
+                    <div class="p-8">
+                        <div class="flex items-center text-[var(--accent-cyan)] mb-4">
+                            <i data-feather="clock" class="w-5 h-5 mr-3"></i>
+                            <span class="text-lg">June 15, 2023 | 10:00 AM</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Campus Cleanup Day</h3>
+                        <p class="text-base leading-relaxed mb-6">Join students and faculty for our biannual campus
+                            beautification event</p>
+                        <a href="#"
+                            class="text-[var(--primary-green)] font-semibold flex items-center hover:text-[var(--accent-cyan)] transition-colors">
+                            Register Now <i data-feather="arrow-right" class="w-5 h-5 ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="glass-card overflow-hidden tilt-card" data-aos="fade-up" data-aos-delay="100">
+                    <div
+                        class="h-56 bg-gradient-to-r from-[var(--accent-cyan)] to-blue-500 flex items-center justify-center relative">
+                        <i data-feather="users" class="w-20 h-20 text-white relative z-10"></i>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                    </div>
+                    <div class="p-8">
+                        <div class="flex items-center text-[var(--accent-cyan)] mb-4">
+                            <i data-feather="clock" class="w-5 h-5 mr-3"></i>
+                            <span class="text-lg">July 8, 2023 | 2:00 PM</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Sustainability Workshop</h3>
+                        <p class="text-base leading-relaxed mb-6">Learn practical tips for reducing your environmental
+                            impact</p>
+                        <a href="#"
+                            class="text-[var(--primary-green)] font-semibold flex items-center hover:text-[var(--accent-cyan)] transition-colors">
+                            Register Now <i data-feather="arrow-right" class="w-5 h-5 ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="glass-card overflow-hidden tilt-card" data-aos="fade-up" data-aos-delay="200">
+                    <div
+                        class="h-56 bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center relative">
+                        <i data-feather="sun" class="w-20 h-20 text-white relative z-10"></i>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                    </div>
+                    <div class="p-8">
+                        <div class="flex items-center text-[var(--accent-cyan)] mb-4">
+                            <i data-feather="clock" class="w-5 h-5 mr-3"></i>
+                            <span class="text-lg">August 22, 2023 | 9:00 AM</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Solar Farm Tour</h3>
+                        <p class="text-base leading-relaxed mb-6">Behind-the-scenes look at our renewable energy
+                            infrastructure</p>
+                        <a href="#"
+                            class="text-[var(--primary-green)] font-semibold flex items-center hover:text-[var(--accent-cyan)] transition-colors">
+                            Register Now <i data-feather="arrow-right" class="w-5 h-5 ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ... Other sections (Events, Contact, etc) remain largely the same, but with header icons ... -->
+
+    <!-- Green Tips Section (BENTO GRID) -->
+    <section id="tips" class="py-20 bg-black bg-opacity-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 neon-text flex items-center justify-center gap-x-3"><i
+                        data-feather="star"></i>GREEN TIPS</h2>
+                <div class="w-24 h-1 bg-neon-green mx-auto mb-6"></div>
+                <p class="text-xl max-w-3xl mx-auto">Simple actions for sustainable living</p>
+            </div>
+            <div class="bento-grid md:grid-cols-3">
+                <div class="glass-card p-6 tilt-card md:col-span-1" data-aos="flip-left">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-10 h-10 bg-neon-green bg-opacity-20 rounded-full flex items-center justify-center mr-4">
+                            <i data-feather="zap" class="text-neon-green w-5 h-5"></i></div>
+                        <h3 class="text-xl font-bold">Energy Saving</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm">
+                        <li>Use natural light</li>
+                        <li>Unplug devices</li>
+                        <li>Adjust thermostat</li>
+                    </ul>
+                </div>
+                <div class="glass-card p-6 tilt-card md:col-span-1" data-aos="flip-left" data-aos-delay="100">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-10 h-10 bg-neon-cyan bg-opacity-20 rounded-full flex items-center justify-center mr-4">
+                            <i data-feather="shopping-bag" class="text-neon-cyan w-5 h-5"></i></div>
+                        <h3 class="text-xl font-bold">Smart Shopping</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm">
+                        <li>Bring reusable bags</li>
+                        <li>Minimal packaging</li>
+                        <li>Buy local & seasonal</li>
+                    </ul>
+                </div>
+                <div class="glass-card p-6 tilt-card md:col-span-1" data-aos="flip-left" data-aos-delay="200">
+                    <div class="flex items-center mb-4">
+                        <div
+                            class="w-10 h-10 bg-neon-green bg-opacity-20 rounded-full flex items-center justify-center mr-4">
+                            <i data-feather="trash-2" class="text-neon-green w-5 h-5"></i></div>
+                        <h3 class="text-xl font-bold">Waste Reduction</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm">
+                        <li>Reusable water bottle</li>
+                        <li>Compost food scraps</li>
+                        <li>Repair, don't replace</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20">
+                <h2 class="text-5xl font-bold mb-6 section-header neon-text">GET INVOLVED</h2>
+                <div class="w-32 h-1 bg-[var(--primary-green)] mx-auto mb-8"></div>
+                <p class="text-2xl max-w-4xl mx-auto">Join our movement towards a sustainable future</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-16">
+                <div class="glass-card p-10" data-aos="fade-right">
+                    <h3 class="text-3xl font-bold mb-8 flex items-center">
+                        <i data-feather="message-square" class="w-8 h-8 mr-3 text-[var(--primary-green)]"></i>
+                        Send Us a Message
+                    </h3>
+                    <form id="contactForm" class="space-y-6">
+                        <div>
+                            <label for="name" class="block mb-3 font-semibold flex items-center">
+                                <i data-feather="user" class="w-5 h-5 mr-2 text-[var(--accent-cyan)]"></i>
+                                Your Name
+                            </label>
+                            <input type="text" id="name" required
+                                class="w-full bg-[var(--dark-bg)] bg-opacity-60 border border-[var(--primary-green)]/40 rounded-xl px-6 py-4 focus:outline-none focus:border-[var(--primary-green)] transition-all text-lg">
+                        </div>
+                        <div>
+                            <label for="email" class="block mb-3 font-semibold flex items-center">
+                                <i data-feather="mail" class="w-5 h-5 mr-2 text-[var(--accent-cyan)]"></i>
+                                Email Address
+                            </label>
+                            <input type="email" id="email" required
+                                class="w-full bg-[var(--dark-bg)] bg-opacity-60 border border-[var(--primary-green)]/40 rounded-xl px-6 py-4 focus:outline-none focus:border-[var(--primary-green)] transition-all text-lg">
+                        </div>
+                        <div>
+                            <label for="message" class="block mb-3 font-semibold flex items-center">
+                                <i data-feather="edit-3" class="w-5 h-5 mr-2 text-[var(--accent-cyan)]"></i>
+                                Your Message
+                            </label>
+                            <textarea id="message" rows="6" required
+                                class="w-full bg-[var(--dark-bg)] bg-opacity-60 border border-[var(--primary-green)]/40 rounded-xl px-6 py-4 focus:outline-none focus:border-[var(--primary-green)] transition-all text-lg resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="btn-glow px-8 py-4 rounded-xl w-full text-lg shadow-lg">Send
+                            Message <i data-feather="send" class="inline ml-2 w-6 h-6"></i></button>
+                    </form>
+                </div>
+
+                <div class="glass-card p-10" data-aos="fade-left">
+                    <h3 class="text-3xl font-bold mb-8 flex items-center">
+                        <i data-feather="phone" class="w-8 h-8 mr-3 text-[var(--primary-green)]"></i>
+                        Contact Information
+                    </h3>
+                    <div class="space-y-8">
+                        <div class="flex items-start p-4 rounded-xl bg-[var(--glass-bg)] backdrop-blur-sm">
+                            <div
+                                class="w-12 h-12 bg-[var(--primary-green)] bg-opacity-20 rounded-xl flex items-center justify-center mr-6 neon-border">
+                                <i data-feather="map-pin" class="text-[var(--primary-green)] w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Address</h4>
+                                <p class="text-base">Mirpur 1, Dhaka</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start p-4 rounded-xl bg-[var(--glass-bg)] backdrop-blur-sm">
+                            <div
+                                class="w-12 h-12 bg-[var(--accent-cyan)] bg-opacity-20 rounded-xl flex items-center justify-center mr-6 neon-border">
+                                <i data-feather="mail" class="text-[var(--accent-cyan)] w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Email</h4>
+                                <p class="text-base">mohammadshantomridha@gmail.com</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start p-4 rounded-xl bg-[var(--glass-bg)] backdrop-blur-sm">
+                            <div
+                                class="w-12 h-12 bg-[var(--primary-green)] bg-opacity-20 rounded-xl flex items-center justify-center mr-6 neon-border">
+                                <i data-feather="phone" class="text-[var(--primary-green)] w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Phone</h4>
+                                <p class="text-base">01889147401</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12">
+                        <h4 class="font-bold mb-6 text-xl flex items-center">
+                            <i data-feather="share-2" class="w-6 h-6 mr-2 text-[var(--primary-green)]"></i>
+                            Follow Us
+                        </h4>
+                        <div class="flex space-x-6">
+                            <a href="https://www.facebook.com/rohoman.hossain.984081"
+                                class="w-14 h-14 bg-[var(--dark-bg)] bg-opacity-60 rounded-xl flex items-center justify-center hover:bg-[var(--primary-green)] hover:bg-opacity-30 transition-all duration-300 neon-border">
+                                <i data-feather="twitter" class="w-7 h-7"></i>
+                            </a>
+                            <a href="#"
+                                class="w-14 h-14 bg-[var(--dark-bg)] bg-opacity-60 rounded-xl flex items-center justify-center hover:bg-[var(--primary-green)] hover:bg-opacity-30 transition-all duration-300 neon-border">
+                                <i data-feather="instagram" class="w-7 h-7"></i>
+                            </a>
+                            <a href="#"
+                                class="w-14 h-14 bg-[var(--dark-bg)] bg-opacity-60 rounded-xl flex items-center justify-center hover:bg-[var(--primary-green)] hover:bg-opacity-30 transition-all duration-300 neon-border">
+                                <i data-feather="facebook" class="w-7 h-7"></i>
+                            </a>
+                            <a href="#"
+                                class="w-14 h-14 bg-[var(--dark-bg)] bg-opacity-60 rounded-xl flex items-center justify-center hover:bg-[var(--primary-green)] hover:bg-opacity-30 transition-all duration-300 neon-border">
+                                <i data-feather="linkedin" class="w-7 h-7"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer with Newsletter -->
+    <footer class="bg-[var(--dark-bg)] bg-opacity-95 py-16 border-t border-[var(--primary-green)]/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 mb-12">
+                <div class="text-center md:text-left">
+                    <span class="text-2xl font-bold neon-text flex items-center justify-center md:justify-start">
+                        <i data-feather="globe" class="w-8 h-8 mr-3"></i>
+                        ECO CAMPUS
+                    </span>
+                    <p class="text-lg mt-4">Green Campus, Clean Future</p>
+                </div>
+                <div class="newsletter-form">
+                    <h4 class="font-bold mb-6 text-xl text-center flex items-center justify-center">
+                        <i data-feather="mail" class="w-6 h-6 mr-2"></i>
+                        Stay Updated
+                    </h4>
+                    <form class="flex flex-col sm:flex-row gap-4" id="newsletterForm">
+                        <input type="email" placeholder="Enter your email" required
+                            class="flex-1 bg-[var(--dark-bg)] bg-opacity-70 border border-[var(--primary-green)]/40 rounded-xl px-6 py-4 focus:outline-none focus:border-[var(--primary-green)] text-lg">
+                        <button type="submit"
+                            class="btn-glow px-8 py-4 rounded-xl whitespace-nowrap shadow-lg">Subscribe <i
+                                data-feather="arrow-right" class="inline ml-2 w-5 h-5"></i></button>
+                    </form>
+                </div>
+            </div>
+            <div
+                class="flex flex-col md:flex-row justify-between items-center border-t border-[var(--primary-green)]/30 pt-10">
+                <p class="text-lg mb-6 md:mb-0">© 2023 Eco-Friendly Campus Initiative. All rights reserved. <i
+                        data-feather="heart" class="inline text-[var(--primary-green)] w-5 h-5 ml-2"></i></p>
+                <div class="flex space-x-8">
+                    <a href="#"
+                        class="text-lg font-semibold hover:text-[var(--primary-green)] transition-colors flex items-center">
+                        <i data-feather="file-text" class="w-5 h-5 mr-2"></i>
+                        Privacy Policy
+                    </a>
+                    <a href="#"
+                        class="text-lg font-semibold hover:text-[var(--accent-cyan)] transition-colors flex items-center">
+                        <i data-feather="file" class="w-5 h-5 mr-2"></i>
+                        Terms of Service
+                    </a>
+                    <a href="#"
+                        class="text-lg font-semibold hover:text-[var(--primary-green)] transition-colors flex items-center">
+                        <i data-feather="map" class="w-5 h-5 mr-2"></i>
+                        Sitemap
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 hidden">
+        <div class="glass-card p-10 max-w-lg text-center">
+            <div
+                class="w-24 h-24 bg-[var(--primary-green)] bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-8 neon-border">
+                <i data-feather="check" class="text-[var(--primary-green)] w-12 h-12"></i>
+            </div>
+            <h3 class="text-3xl font-bold mb-6 neon-text">Message Sent!</h3>
+            <p class="text-lg mb-8">Thank you for contacting us. We'll get back to you soon. 🌿</p>
+            <button id="closeModal"
+                class="btn-glow px-8 py-4 rounded-xl border border-[var(--primary-green)] text-lg shadow-lg">Close <i
+                    data-feather="x" class="inline ml-2 w-5 h-5"></i></button>
+        </div>
+    </div>
+
+    <!-- All Modals and interactive elements -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <button id="scrollToTopBtn"
+        class="fixed bottom-8 right-8 w-14 h-14 rounded-full glass-card items-center justify-center z-50 hidden opacity-0 transition-all duration-300 group"><i
+            data-feather="arrow-up"
+            class="text-neon-cyan w-8 h-8 transition-transform duration-300 group-hover:-translate-y-1"></i></button>
+
+    <!-- All Scripts -->
+    <script>
+        // Initialize AOS animations
+        AOS.init({ duration: 800, easing: 'ease-in-out', once: true });
+
+        // NEW "Digital Fireflies" Background Script
+        const container = document.getElementById('particle-container');
+        if (container) {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            const particleCount = 2000;
+            const positions = new Float32Array(particleCount * 3);
+            const velocities = new Float32Array(particleCount * 3);
+            const colors = [new THREE.Color(0x39ff14), new THREE.Color(0x00ffff)];
+
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 10;
+                positions[i * 3 + 1] = Math.random() * 5 - 2.5;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+                velocities[i * 3 + 1] = Math.random() * 0.005 + 0.001; // Vertical speed
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.015,
+                vertexColors: false,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending,
+            });
+            const particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            camera.position.z = 2;
+
+            const clock = new THREE.Clock();
+            function animate() {
+                const delta = clock.getDelta();
+                const positions = particles.geometry.attributes.position.array;
+
+                for (let i = 0; i < particleCount; i++) {
+                    positions[i * 3 + 1] += velocities[i * 3 + 1];
+                    // Add a gentle horizontal sway
+                    positions[i * 3] += Math.sin(Date.now() * 0.0001 + i) * 0.0005;
+                    if (positions[i * 3 + 1] > 2.5) {
+                        positions[i * 3 + 1] = -2.5;
+                    }
+                }
+                particles.geometry.attributes.position.needsUpdate = true;
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // --- ALL OTHER SCRIPTS ---
+        // (Smooth Scroll, Navigation Logic, Cursor, Scroll-to-Top, Counters, etc.)
+        // This condensed section contains the rest of your functional JavaScript.
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('a[href^="#"]').forEach(a => { a.addEventListener('click', function (e) { e.preventDefault(); const t = this.getAttribute("href"); "#" !== t && document.querySelector(t) && window.scrollTo({ top: document.querySelector(t).offsetTop - 80, behavior: "smooth" }) }) }); const e = document.querySelector("nav"), t = document.getElementById("nav-links"), o = document.getElementById("nav-indicator"), n = document.querySelectorAll("#nav-links a"), r = document.querySelectorAll("section"); window.addEventListener("scroll", () => { e.classList.toggle("scrolled", window.scrollY > 50) }); function i(e) { e && (o.style.width = `${e.offsetWidth}px`, o.style.transform = `translateX(${e.offsetLeft}px)`) } const a = { root: null, rootMargin: "0px", threshold: .4 }, s = new IntersectionObserver(e => { e.forEach(e => { if (e.isIntersecting) { const t = e.target.getAttribute("id"), o = document.querySelector(`.nav-link[href="#${t}"]`); n.forEach(e => e.classList.remove("active")), o && (o.classList.add("active"), i(o)) } }) }, a); r.forEach(e => s.observe(e)); const c = new IntersectionObserver(e => { e[0].isIntersecting && (n.forEach(e => e.classList.remove("active")), document.querySelector('.nav-link[href="#"]').classList.add("active"), i(document.querySelector('.nav-link[href="#"]'))) }, { threshold: .5 }); c.observe(document.getElementById("hero")), n.forEach(e => { e.addEventListener("mouseenter", () => i(e)) }), t.addEventListener("mouseleave", () => i(document.querySelector(".nav-link.active"))), setTimeout(() => i(document.querySelector(".nav-link.active")), 100), gsap.from("#hero h1 span", { duration: .8, opacity: 0, y: 50, stagger: .1, ease: "power3.out", delay: .5 }); const l = document.querySelector(".cursor-dot"), d = document.querySelector(".cursor-outline"), u = document.querySelectorAll("a, button, .tilt-card"); window.addEventListener("mousemove", e => { const { clientX: t, clientY: o } = e; l.style.left = `${t}px`, l.style.top = `${o}px`, d.animate({ left: `${t}px`, top: `${o}px` }, { duration: 500, fill: "forwards" }) }), u.forEach(e => { e.addEventListener("mouseenter", () => d.classList.add("cursor-interact")), e.addEventListener("mouseleave", () => d.classList.remove("cursor-interact")) }); const m = document.getElementById("scrollToTopBtn"); window.addEventListener("scroll", () => { window.scrollY > 300 ? (m.style.display = "flex", setTimeout(() => { m.classList.remove("opacity-0") }, 20)) : (m.classList.add("opacity-0"), setTimeout(() => { m.style.display = "none" }, 300)) }), m.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })); const p = document.querySelectorAll(".counter"); function f() { p.forEach(e => { const t = +e.getAttribute("data-target"), o = +e.innerText, n = t / 200; o < t ? (e.innerText = Math.ceil(o + n), setTimeout(f, 1)) : e.innerText = t }) } const h = new IntersectionObserver(e => { e[0].isIntersecting && f() });
+            // Observe both initiatives and program sections for counters
+            const initiativesSection = document.querySelector("#initiatives");
+            const programSection = document.querySelector("#program");
+            if (initiativesSection) h.observe(initiativesSection);
+            if (programSection) {
+                const programObserver = new IntersectionObserver(e => { e[0].isIntersecting && f() });
+                programObserver.observe(programSection);
+            }
+            feather.replace()
+        });
+    </script>
+</body>
+
+</html>
